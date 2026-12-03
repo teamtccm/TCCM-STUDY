@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bảng điều khiển Seeding - Điệp Viên Tài Liệu</title>
+<style>
+  :root {
+    --bg-page: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --box-bg: #090d16;
+    --box-border: #1e293b;
+    --btn-step1: #2563eb;
+    --btn-step1-hover: #1d4ed8;
+    --btn-step2: #d97706;
+    --btn-step2-hover: #b45309;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    padding: 24px 20px;
+    min-height: 100vh;
+  }
+  .header {
+    max-width: 1200px;
+    margin: 0 auto 24px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 16px;
+  }
+  .header-left h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+  .header-status {
+    font-size: 12px;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 10px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .card-tag {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  .img-box {
+    width: 100%;
+    height: 190px;
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .img-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .img-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .img-placeholder .sub {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  .text-box {
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+  .btn-copy {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 13px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    margin-top: auto;
+    transition: background-color 0.15s, opacity 0.15s;
+    text-align: center;
+  }
+  .btn-copy.step1 {
+    background-color: var(--btn-step1);
+  }
+  .btn-copy.step1:hover {
+    background-color: var(--btn-step1-hover);
+  }
+  .btn-copy.step2 {
+    background-color: var(--btn-step2);
+  }
+  .btn-copy.step2:hover {
+    background-color: var(--btn-step2-hover);
+  }
+  .groups-section {
+    max-width: 1200px;
+    margin: 24px auto 0 auto;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .groups-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+  }
+  .groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .group-item {
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    padding: 9px 12px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.15s;
+  }
+  .group-item:hover {
+    color: #60a5fa;
+    border-color: #3b82f6;
+  }
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #0f172a;
+    border: 1px solid #10b981;
+    color: #34d399;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    display: none;
+    z-index: 9999;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Bảng điều khiển Seeding - Điệp Viên Tài Liệu</h1>
+    <p>Thao tác 2 nhịp trên cùng 1 nút: Bấm lần 1 copy Chữ (Ctrl+V) - Bấm lần 2 copy Ảnh (Ctrl+V)</p>
+  </div>
+  <div class="header-status">Máy chủ: Port 8765</div>
+</div>
+
+<div class="grid">
+  <!-- THẺ 1: KHÓA HỌC -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Khóa học trực tuyến</div>
+      <div class="card-tag">10 nhóm mục tiêu</div>
+    </div>
+    <div class="img-box">
+      <div class="img-placeholder" id="khPlaceholder">
+        <div>Banner khóa học ngẫu nhiên</div>
+        <div class="sub">Ảnh ngẫu nhiên sẽ hiển thị tại đây khi bạn bấm Bước 2</div>
+      </div>
+      <img id="khImg" src="" alt="Banner Khóa Học" style="display:none;">
+    </div>
+    <div class="text-box" id="khText">🔥 KHO KHÓA HỌC 2K9 - 2K10 - ĐGNL (HSA, TSA, V-ACT)
+
+Mở quyền Google Drive học vĩnh viễn — Full Video HD + PDF giải chi tiết:
+
+📌 69K / Môn lẻ (Toán, Lý, Hóa, Văn, Anh, Sinh, Sử, Địa...)
+📌 199K / Combo (Lớp 11, Lớp 12 hoặc HSA / TSA / V-ACT)
+📌 399K / Full All (Mở khóa không giới hạn toàn hệ thống)
+
+👉 Xem danh mục & kích hoạt tự động: https://diepvientailieu.store/#courses
+
+#diepvientailieu #khoahoc2k9 #khoahoc2k10 #luyenthidgnl</div>
+    <button class="btn-copy step1" id="btn-khoahoc" onclick="handleTwoStep('khoahoc', this)">
+      Bước 1: Sao chép nội dung chữ
+    </button>
+  </div>
+
+  <!-- THẺ 2: ĐỀ CƯƠNG -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Đề cương ôn thi</div>
+      <div class="card-tag">Confession / Sinh viên</div>
+    </div>
+    <div class="img-box">
+      <img id="dcImg" src="" alt="Ảnh Đề Cương">
+    </div>
+    <div class="text-box" id="dcText">📚 Kho tài liệu ôn thi đại học dành cho sinh viên!
+✅ Đề cương ôn thi cuối kỳ
+✅ Ngân hàng câu hỏi trắc nghiệm
+✅ Bài tập tự luận có đáp án
+✅ Tài liệu theo môn, theo giáo trình
+
+Giá chỉ từ 50K/môn. Nhắn tin tên môn cho Page để được hỗ trợ tra cứu nhé!
+
+👉 https://diepvientailieu.store/#docs
+
+#diepvientailieu #decuongonthi #tailieusinhvien</div>
+    <button class="btn-copy step1" id="btn-decuong" onclick="handleTwoStep('decuong', this)">
+      Bước 1: Sao chép nội dung chữ
+    </button>
+  </div>
+
+  <!-- THẺ 3: BÀI TẬP LỚN -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Dịch vụ học thuật / BTL</div>
+      <div class="card-tag">Bài tập lớn / Tiểu luận</div>
+    </div>
+    <div class="img-box">
+      <img id="btlImg" src="" alt="Ảnh Bài Tập Lớn">
+    </div>
+    <div class="text-box" id="btlText">📝DỊCH VỤ HỖ TRỢ HỌC THUẬT DÀNH CHO SINH VIÊN!
+
+✅ Hỗ trợ bài tập lớn (BTL), tiểu luận
+✅ Hỗ trợ khóa luận, luận văn tốt nghiệp
+✅ Phân tích và xử lý số liệu SPSS
+✅ Hỗ trợ báo cáo thực tập, chuyên đề
+✅ Chỉnh sửa format, trích dẫn và tài liệu tham khảo
+
+Tư vấn theo yêu cầu đề tài và tiêu chí của từng trường.
+
+👉 Nhắn tin Page hoặc xem chi tiết: https://diepvientailieu.store/#service
+
+#diepvientailieu #lambtl #tieuluan #spss #khoaluan</div>
+    <button class="btn-copy step1" id="btn-btl" onclick="handleTwoStep('btl', this)">
+      Bước 1: Sao chép nội dung chữ
+    </button>
+  </div>
+</div>
+
+<div class="groups-section">
+  <div class="groups-title">Danh sách nhóm mục tiêu (Nhấp để mở tab Facebook)</div>
+  <div class="groups-grid" id="groupsList">
+    <!-- Nạp tự động -->
+  </div>
+</div>
+
+<div id="toast">Đã sao chép</div>
+
+<script>
+  const BANNERS_LIST = [{"id": 0, "name": "Hoá học - Hoá thầy ngọc", "url": "seeding_assets/Banner/Hoá học/Hoá thầy ngọc.PNG"}, {"id": 1, "name": "Hoá học - hoá thầy trọng", "url": "seeding_assets/Banner/Hoá học/hoá thầy trọng.PNG"}, {"id": 2, "name": "HSA - Lẻ HSA", "url": "seeding_assets/Banner/HSA/Lẻ HSA.png"}, {"id": 3, "name": "Ngữ Văn - Nền tảng văn1", "url": "seeding_assets/Banner/Ngữ Văn/Nền tảng văn1.png"}, {"id": 4, "name": "Ngữ Văn - văn sương mai", "url": "seeding_assets/Banner/Ngữ Văn/văn sương mai.png"}, {"id": 5, "name": "Sinh - sinh cô dương", "url": "seeding_assets/Banner/Sinh/sinh cô dương.png"}, {"id": 6, "name": "Sinh - sinh thầy nghệ", "url": "seeding_assets/Banner/Sinh/sinh thầy nghệ.png"}, {"id": 7, "name": "Sử - sử cô hương", "url": "seeding_assets/Banner/Sử/sử cô hương.PNG"}, {"id": 8, "name": "Sử - sử cô sen", "url": "seeding_assets/Banner/Sử/sử cô sen.PNG"}, {"id": 9, "name": "Tiếng Anh - anh cô liễu", "url": "seeding_assets/Banner/Tiếng Anh/anh cô liễu.png"}, {"id": 10, "name": "Tiếng Anh - anh cô mai phương", "url": "seeding_assets/Banner/Tiếng Anh/anh cô mai phương.png"}, {"id": 11, "name": "Tiếng Anh - nền tảng anh", "url": "seeding_assets/Banner/Tiếng Anh/nền tảng anh.png"}, {"id": 12, "name": "Toán - shipper toán", "url": "seeding_assets/Banner/Toán/shipper toán.png"}, {"id": 13, "name": "Toán - toán nền tảng", "url": "seeding_assets/Banner/Toán/toán nền tảng.png"}, {"id": 14, "name": "Toán - toán thầy tiến", "url": "seeding_assets/Banner/Toán/toán thầy tiến.png"}, {"id": 15, "name": "Toán - toán thầy đức", "url": "seeding_assets/Banner/Toán/toán thầy đức.png"}, {"id": 16, "name": "Toán - tổ toán", "url": "seeding_assets/Banner/Toán/tổ toán.png"}, {"id": 17, "name": "TSA - Lẻ TSA", "url": "seeding_assets/Banner/TSA/Lẻ TSA.png"}, {"id": 18, "name": "V-ACT - lẻ vact", "url": "seeding_assets/Banner/V-ACT/lẻ vact.png"}, {"id": 19, "name": "Vật Lý - lý thầy biên", "url": "seeding_assets/Banner/Vật Lý/lý thầy biên.PNG"}, {"id": 20, "name": "Vật Lý - lý thầy tiến", "url": "seeding_assets/Banner/Vật Lý/lý thầy tiến.png"}, {"id": 21, "name": "Vật Lý - lý thầy tùng ưng", "url": "seeding_assets/Banner/Vật Lý/lý thầy tùng ưng.PNG"}, {"id": 22, "name": "Địa - Địa thầy tài", "url": "seeding_assets/Banner/Địa/Địa thầy tài.png"}, {"id": 23, "name": "Địa - Địa thầy tùng", "url": "seeding_assets/Banner/Địa/Địa thầy tùng.png"}, {"id": 24, "name": "Ảnh Khoá Học 199 - HSA", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/HSA.png"}, {"id": 25, "name": "Ảnh Khoá Học 199 - KHTN 2 toán lý anh", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/KHTN 2 toán lý anh.png"}, {"id": 26, "name": "Ảnh Khoá Học 199 - KHXH 2 Toán Văn Anh", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/KHXH 2 Toán Văn Anh.png"}, {"id": 27, "name": "Ảnh Khoá Học 199 - V-ACT", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/V-ACT.png"}, {"id": 28, "name": "Ảnh Khoá Học 199 - khoá văn sử địa", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/khoá văn sử địa.png"}, {"id": 29, "name": "Ảnh Khoá Học 199 - khtn 1 Toán, Vật lý, Sinh", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/khtn 1 Toán, Vật lý, Sinh.png"}, {"id": 30, "name": "Ảnh Khoá Học 199 - khtn 1 Toán, Vật lý, Sinhh", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/khtn 1 Toán, Vật lý, Sinhh.png"}, {"id": 31, "name": "Ảnh Khoá Học 199 - tsa", "url": "seeding_assets/Banner/Ảnh Khoá Học 199/tsa.png"}];
+  const GROUPS_LIST = [{"name": "2K9 Quyết Tâm Đỗ Đại Học", "url": "https://www.facebook.com/groups/259021043532047"}, {"name": "2K9 Đấu Trường Học Tập", "url": "https://www.facebook.com/groups/3117583695222892"}, {"name": "Cộng đồng 2K9, 2K10 ôn thi V-ACT", "url": "https://www.facebook.com/groups/972186247308998"}, {"name": "Góc Share, Pass Khoá học Online", "url": "https://www.facebook.com/groups/1950558665514132"}, {"name": "Hội chăm học", "url": "https://www.facebook.com/groups/178004893830611"}, {"name": "Hội review khóa học Online", "url": "https://www.facebook.com/groups/829347495481553"}, {"name": "Review Khóa Học - THPTQG - ĐGNL - ĐGTD", "url": "https://www.facebook.com/groups/762878823575271"}, {"name": "Share Khóa Học Drive SV & Đi Làm", "url": "https://www.facebook.com/groups/1692378294847461"}, {"name": "Share & Review Khóa Học Free THPTQG", "url": "https://www.facebook.com/groups/663814595194216"}, {"name": "Pass sách ôn thi và khoá học", "url": "https://www.facebook.com/groups/553783332417476"}];
+  const IMG_DECUONG_URL = "seeding_assets/Images/anh_comment_decuong.jpg";
+  const IMG_BTL_URL = "seeding_assets/Images/anh_comment_btl.jpg";
+
+  const stepState = { khoahoc: 1, decuong: 1, btl: 1 };
+  let khReadyB64 = '';
+  let khReadyBlob = null;
+  let dcReadyBlob = null;
+  let btlReadyBlob = null;
+  let khFetchPromise = null;
+
+  function getShuffleState() {
+    const key = 'dv_seeding_shuffle_v1';
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if (saved && Array.isArray(saved.deck) && saved.deck.length === BANNERS_LIST.length && saved.index < BANNERS_LIST.length) {
+        return saved;
+      }
+    } catch (e) {}
+    const deck = BANNERS_LIST.map((_, i) => i);
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const st = { deck, index: 0 };
+    localStorage.setItem(key, JSON.stringify(st));
+    return st;
+  }
+
+  function advanceShuffleState() {
+    const st = getShuffleState();
+    st.index += 1;
+    if (st.index >= BANNERS_LIST.length) {
+      localStorage.removeItem('dv_seeding_shuffle_v1');
+      return getShuffleState();
+    }
+    localStorage.setItem('dv_seeding_shuffle_v1', JSON.stringify(st));
+    return st;
+  }
+
+  function loadImageAsPng(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const maxDim = 900;
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        if (Math.max(w, h) > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const b64 = canvas.toDataURL('image/png');
+        canvas.toBlob((blob) => {
+          resolve({ b64, blob });
+        }, 'image/png');
+      };
+      img.onerror = (err) => reject(err);
+      img.src = url;
+    });
+  }
+
+  async function preloadNextBanner(advance = false) {
+    const st = advance ? advanceShuffleState() : getShuffleState();
+    const banner = BANNERS_LIST[st.deck[st.index]];
+    if (!banner) return;
+    const res = await loadImageAsPng(banner.url);
+    khReadyB64 = res.b64;
+    khReadyBlob = res.blob;
+  }
+
+  async function loadInitialData() {
+    try {
+      khFetchPromise = preloadNextBanner(false);
+
+      const resDc = await loadImageAsPng(IMG_DECUONG_URL);
+      document.getElementById('dcImg').src = resDc.b64;
+      dcReadyBlob = resDc.blob;
+
+      const resBtl = await loadImageAsPng(IMG_BTL_URL);
+      document.getElementById('btlImg').src = resBtl.b64;
+      btlReadyBlob = resBtl.blob;
+
+      document.getElementById('groupsList').innerHTML = GROUPS_LIST.map(g => `
+        <a class="group-item" href="${g.url}" target="_blank">
+          <span>${g.name}</span>
+          <span style="color:#64748b;font-size:11px;">Mở</span>
+        </a>
+      `).join('');
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3500);
+  }
+
+  async function handleTwoStep(target, btn) {
+    const currentStep = stepState[target];
+    try {
+      if (currentStep === 1) {
+        const textId = target === 'khoahoc' ? 'khText' : (target === 'decuong' ? 'dcText' : 'btlText');
+        const text = document.getElementById(textId).innerText.trim();
+        await navigator.clipboard.writeText(text);
+        stepState[target] = 2;
+        btn.classList.remove('step1');
+        btn.classList.add('step2');
+        btn.innerText = target === 'khoahoc' ? 'Bước 2: Sao chép ảnh ngẫu nhiên' : 'Bước 2: Sao chép hình ảnh';
+        showToast('Đã copy CHỮ. Sang Facebook bấm Ctrl + V rồi quay lại bấm Bước 2');
+      } else {
+        let blobToCopy = null;
+        if (target === 'khoahoc') {
+          if (!khReadyBlob && khFetchPromise) await khFetchPromise;
+          blobToCopy = khReadyBlob;
+        } else if (target === 'decuong') {
+          blobToCopy = dcReadyBlob;
+        } else {
+          blobToCopy = btlReadyBlob;
+        }
+        if (!blobToCopy) {
+          showToast('Ảnh đang tải, vui lòng bấm lại sau 1 giây');
+          return;
+        }
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobToCopy })]);
+        if (target === 'khoahoc') {
+          document.getElementById('khPlaceholder').style.display = 'none';
+          const imgEl = document.getElementById('khImg');
+          imgEl.src = khReadyB64;
+          imgEl.style.display = 'block';
+          khReadyBlob = null;
+          khFetchPromise = preloadNextBanner(true);
+        }
+        stepState[target] = 1;
+        btn.classList.remove('step2');
+        btn.classList.add('step1');
+        btn.innerText = 'Bước 1: Sao chép nội dung chữ';
+        showToast(target === 'khoahoc' ? 'Đã copy ẢNH NGẪU NHIÊN. Sang Facebook bấm Ctrl + V' : 'Đã copy ẢNH. Sang Facebook bấm Ctrl + V');
+      }
+    } catch(e) {
+      console.error('Clipboard error:', e);
+      showToast('Lỗi quyền Clipboard trình duyệt: ' + e.message);
+    }
+  }
+
+  loadInitialData();
+</script>
+</body>
+</html>
