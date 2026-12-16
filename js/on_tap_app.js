@@ -21,6 +21,8 @@
         currentIdx: 0,
         answers: {},
         wrongIds: [],
+        wrongSessionIds: [],
+        wrongAnswers: {},
         essayDone: {},
         orderIds: null
     };
@@ -90,7 +92,7 @@
         if (state.level === 'easy' || state.level === 'knowledge' || state.level === 'trap') {
             list = mcqs.filter(m => m.group === state.level);
         } else if (state.level === 'wrong') {
-            const ws = new Set(state.wrongIds);
+            const ws = new Set(state.wrongSessionIds.length ? state.wrongSessionIds : state.wrongIds);
             list = mcqs.filter(m => ws.has(m.gid));
         }
         if (state.shuffled && Array.isArray(state.orderIds)) {
@@ -114,7 +116,7 @@
     }
 
     function renderMcq(item, idx, total) {
-        const chosen = state.answers[item.gid];
+        const chosen = state.level === 'wrong' ? state.wrongAnswers[item.gid] : state.answers[item.gid];
         const revealed = state.mode === 'study' || chosen !== undefined;
         const letters = ['A', 'B', 'C', 'D'];
         const trapWords = ['KHÔNG PHẢI', 'KHÔNG', 'NGOẠI TRỪ', 'SAI', 'CHƯA ĐÚNG'];
@@ -211,12 +213,14 @@
 
         const tabsHtml = TABS.map(t => {
             const cnt = t.id === 'wrong' ? state.wrongIds.length : t.count;
-            if (t.id === 'wrong' && cnt === 0 && state.level !== 'wrong') return '';
             const active = state.level === t.id;
+            const wrongHighlight = t.id === 'wrong' && !active && cnt > 0
+                ? 'bg-rose-50 text-rose-600 border-rose-200 hover:border-rose-300'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300';
             return `
                 <button onclick="window.onTapSetLevel('${t.id}')"
-                    class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}">
-                    ${t.label} <span class="opacity-70">(${cnt})</span>
+                    class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${active ? 'bg-slate-900 text-white border-slate-900' : wrongHighlight}">
+                    ${t.label} <span class="opacity-75">(${cnt})</span>
                 </button>
             `;
         }).join('');
@@ -230,8 +234,10 @@
 
             if (!list.length) {
                 contentHtml = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500 font-medium">
-                        Chưa có câu nào trong mục này.
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500 font-medium leading-relaxed">
+                        ${state.level === 'wrong'
+                            ? 'Chưa có câu nào làm sai. Khi bạn chọn nhầm ở các mức độ, câu đó sẽ tự động lưu vào đây để ôn lại.'
+                            : 'Chưa có câu nào trong mục này.'}
                     </div>
                 `;
             } else {
@@ -285,6 +291,10 @@
     window.onTapSetLevel = function (lvl) {
         state.level = lvl;
         state.currentIdx = 0;
+        if (lvl === 'wrong') {
+            state.wrongSessionIds = [...state.wrongIds];
+            state.wrongAnswers = {};
+        }
         saveState();
         render();
     };
@@ -313,11 +323,16 @@
     window.onTapSelectOption = function (gid, chosenIdx) {
         const item = ((window.ON_TAP_DATA && window.ON_TAP_DATA.mcqs) || []).find(m => m.gid === gid);
         if (!item) return;
-        state.answers[gid] = chosenIdx;
+        if (state.level === 'wrong') {
+            state.wrongAnswers[gid] = chosenIdx;
+        } else {
+            state.answers[gid] = chosenIdx;
+        }
         if (chosenIdx !== item.best_idx) {
             if (!state.wrongIds.includes(gid)) state.wrongIds.push(gid);
         } else {
             state.wrongIds = state.wrongIds.filter(id => id !== gid);
+            if (state.level === 'wrong') state.answers[gid] = chosenIdx;
         }
         saveState();
         render();
@@ -341,6 +356,8 @@
     window.onTapResetProgress = function () {
         state.answers = {};
         state.wrongIds = [];
+        state.wrongSessionIds = [];
+        state.wrongAnswers = {};
         state.essayDone = {};
         state.currentIdx = 0;
         saveState();
