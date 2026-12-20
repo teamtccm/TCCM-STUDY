@@ -19,20 +19,6 @@
                 { id: 'all', label: 'Tất cả', count: 150 },
                 { id: 'wrong', label: 'Câu sai', count: 0 }
             ]
-        },
-        content: {
-            id: 'content',
-            label: 'Môn Content',
-            badge: '245 + 2 TL',
-            defaultLevel: 'easy',
-            tabs: [
-                { id: 'easy', label: 'Mức 1: Dễ', count: 117 },
-                { id: 'knowledge', label: 'Mức 2: Mẹo', count: 108 },
-                { id: 'trap', label: 'Mức 3: Lừa', count: 20 },
-                { id: 'all', label: 'Tất cả', count: 245 },
-                { id: 'essays', label: 'Tự luận', count: 2 },
-                { id: 'wrong', label: 'Câu sai', count: 0 }
-            ]
         }
     };
 
@@ -53,8 +39,7 @@
     let state = {
         subject: 'mkt',
         subjects: {
-            mkt: blankSubjectState('long'),
-            content: blankSubjectState('easy')
+            mkt: blankSubjectState('long')
         }
     };
 
@@ -289,15 +274,18 @@
         const answeredCount = Object.keys(s.answers).length;
         const correctCount = allMcqs.filter(m => s.answers[m.gid] === m.best_idx).length;
 
-        const subjectTabsHtml = Object.values(SUBJECTS).map(sub => {
-            const active = state.subject === sub.id;
-            return `
-                <button onclick="window.onTapSetSubject('${sub.id}')"
-                    class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
-                    ${sub.label} <span class="opacity-75 font-bold">(${sub.badge})</span>
-                </button>
-            `;
-        }).join('');
+        const subjectTabsHtml = Object.keys(SUBJECTS).length > 1
+            ? `<div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl mb-2.5 border border-slate-200/70">` +
+              Object.values(SUBJECTS).map(sub => {
+                  const active = state.subject === sub.id;
+                  return `
+                      <button onclick="window.onTapSetSubject('${sub.id}')"
+                          class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                          ${sub.label} <span class="opacity-75 font-bold">(${sub.badge})</span>
+                      </button>
+                  `;
+              }).join('') + `</div>`
+            : '';
 
         const tabsHtml = cfg.tabs.map(t => {
             const cnt = t.id === 'wrong' ? s.wrongIds.length : t.count;
@@ -346,10 +334,7 @@
         }
 
         root.innerHTML = `
-            <!-- Chọn môn học -->
-            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl mb-2.5 border border-slate-200/70">
-                ${subjectTabsHtml}
-            </div>
+            ${subjectTabsHtml}
 
             <!-- Chọn nhóm phân loại (1 hàng cuộn ngang gọn gàng) -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
