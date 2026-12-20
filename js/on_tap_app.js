@@ -1,31 +1,80 @@
 // ==========================================
 // TCCM-STUDY: CÔNG CỤ ÔN TẬP (TINH GỌN)
-// 245 Trắc nghiệm (3 Mức độ) + 2 Tự luận
+// Hỗ trợ: MKT Trực Tuyến K24 (150 câu) & Môn Content (245 câu + 2 Tự luận)
 // ==========================================
 (function () {
-    const STORAGE_KEY = 'tccm_ontap_state_v1';
+    const STORAGE_KEY = 'tccm_ontap_state_v2';
 
-    const TABS = [
-        { id: 'easy', label: 'Mức 1: Dễ', count: 117 },
-        { id: 'knowledge', label: 'Mức 2: Mẹo', count: 108 },
-        { id: 'trap', label: 'Mức 3: Lừa', count: 20 },
-        { id: 'all', label: 'Tất cả', count: 245 },
-        { id: 'essays', label: 'Tự luận', count: 2 },
-        { id: 'wrong', label: 'Câu sai', count: 0 }
-    ];
+    const SUBJECTS = {
+        mkt: {
+            id: 'mkt',
+            label: 'MKT Trực Tuyến',
+            badge: '150 câu',
+            defaultLevel: 'long',
+            tabs: [
+                { id: 'long', label: '1. Câu dài', count: 21 },
+                { id: 'tip', label: '2. Mẹo từ khóa', count: 53 },
+                { id: 'easy', label: '3. Dễ / Logic', count: 65 },
+                { id: 'trap', label: '4. Lừa / Bẫy', count: 11 },
+                { id: 'all', label: 'Tất cả', count: 150 },
+                { id: 'wrong', label: 'Câu sai', count: 0 }
+            ]
+        },
+        content: {
+            id: 'content',
+            label: 'Môn Content',
+            badge: '245 + 2 TL',
+            defaultLevel: 'easy',
+            tabs: [
+                { id: 'easy', label: 'Mức 1: Dễ', count: 117 },
+                { id: 'knowledge', label: 'Mức 2: Mẹo', count: 108 },
+                { id: 'trap', label: 'Mức 3: Lừa', count: 20 },
+                { id: 'all', label: 'Tất cả', count: 245 },
+                { id: 'essays', label: 'Tự luận', count: 2 },
+                { id: 'wrong', label: 'Câu sai', count: 0 }
+            ]
+        }
+    };
+
+    function blankSubjectState(defaultLevel) {
+        return {
+            level: defaultLevel,
+            mode: 'quiz',
+            shuffled: false,
+            currentIdx: 0,
+            answers: {},
+            wrongIds: [],
+            wrongSessionIds: [],
+            wrongAnswers: {},
+            orderIds: null
+        };
+    }
 
     let state = {
-        level: 'easy',
-        mode: 'quiz', // 'quiz' | 'study'
-        shuffled: false,
-        currentIdx: 0,
-        answers: {},
-        wrongIds: [],
-        wrongSessionIds: [],
-        wrongAnswers: {},
-        essayDone: {},
-        orderIds: null
+        subject: 'mkt',
+        subjects: {
+            mkt: blankSubjectState('long'),
+            content: blankSubjectState('easy')
+        }
     };
+
+    function getSubCfg() {
+        return SUBJECTS[state.subject] || SUBJECTS.mkt;
+    }
+
+    function getSubState() {
+        if (!state.subjects[state.subject]) {
+            state.subjects[state.subject] = blankSubjectState(getSubCfg().defaultLevel);
+        }
+        return state.subjects[state.subject];
+    }
+
+    function getDataset() {
+        if (state.subject === 'mkt') {
+            return window.ON_TAP_MKT_DATA || { mcqs: [], essays: [] };
+        }
+        return window.ON_TAP_DATA || { mcqs: [], essays: [] };
+    }
 
     function loadState() {
         try {
@@ -33,21 +82,39 @@
             if (!raw) return;
             const p = JSON.parse(raw);
             if (p && typeof p === 'object') {
-                state.answers = p.answers || {};
-                state.wrongIds = Array.isArray(p.wrongIds) ? p.wrongIds : [];
-                state.essayDone = p.essayDone || {};
-                if (p.level && TABS.some(t => t.id === p.level)) state.level = p.level;
+                if (p.subject && SUBJECTS[p.subject]) state.subject = p.subject;
+                if (p.subjects && typeof p.subjects === 'object') {
+                    Object.keys(SUBJECTS).forEach(sid => {
+                        const saved = p.subjects[sid];
+                        if (saved && typeof saved === 'object') {
+                            const base = blankSubjectState(SUBJECTS[sid].defaultLevel);
+                            base.answers = saved.answers || {};
+                            base.wrongIds = Array.isArray(saved.wrongIds) ? saved.wrongIds : [];
+                            if (saved.level && SUBJECTS[sid].tabs.some(t => t.id === saved.level)) {
+                                base.level = saved.level;
+                            }
+                            state.subjects[sid] = base;
+                        }
+                    });
+                }
             }
         } catch (e) {}
     }
 
     function saveState() {
         try {
+            const slim = {};
+            Object.keys(state.subjects).forEach(sid => {
+                const s = state.subjects[sid];
+                slim[sid] = {
+                    level: s.level,
+                    answers: s.answers,
+                    wrongIds: s.wrongIds
+                };
+            });
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                level: state.level,
-                answers: state.answers,
-                wrongIds: state.wrongIds,
-                essayDone: state.essayDone
+                subject: state.subject,
+                subjects: slim
             }));
         } catch (e) {}
     }
@@ -72,7 +139,7 @@
             ? 'bg-rose-100 text-rose-800 font-black px-1 rounded'
             : 'bg-amber-200/80 text-slate-900 font-extrabold px-1 rounded';
 
-        const sorted = [...new Set(keywords.filter(k => k && k.length >= 3))]
+        const sorted = [...new Set(keywords.filter(k => k && k.length >= 2))]
             .sort((a, b) => b.length - a.length);
 
         sorted.forEach(kw => {
@@ -87,16 +154,17 @@
     }
 
     function getList() {
-        const mcqs = (window.ON_TAP_DATA && window.ON_TAP_DATA.mcqs) || [];
+        const mcqs = getDataset().mcqs || [];
+        const s = getSubState();
         let list = mcqs;
-        if (state.level === 'easy' || state.level === 'knowledge' || state.level === 'trap') {
-            list = mcqs.filter(m => m.group === state.level);
-        } else if (state.level === 'wrong') {
-            const ws = new Set(state.wrongSessionIds.length ? state.wrongSessionIds : state.wrongIds);
+        if (s.level === 'wrong') {
+            const ws = new Set(s.wrongSessionIds.length ? s.wrongSessionIds : s.wrongIds);
             list = mcqs.filter(m => ws.has(m.gid));
+        } else if (s.level !== 'all' && s.level !== 'essays') {
+            list = mcqs.filter(m => m.group === s.level);
         }
-        if (state.shuffled && Array.isArray(state.orderIds)) {
-            const pos = new Map(state.orderIds.map((id, i) => [id, i]));
+        if (s.shuffled && Array.isArray(s.orderIds)) {
+            const pos = new Map(s.orderIds.map((id, i) => [id, i]));
             list = [...list].sort((a, b) => (pos.get(a.gid) ?? 9999) - (pos.get(b.gid) ?? 9999));
         }
         return list;
@@ -104,22 +172,29 @@
 
     function getBadge(item) {
         if (item.group === 'trap') {
-            return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">⚠ Câu lừa / Bẫy</span>`;
+            return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">⚠ Lừa / Bẫy</span>`;
         }
-        if (item.group === 'knowledge') {
-            return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200">💡 Mẹo nhận biết</span>`;
+        if (item.group === 'long') {
+            return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ Câu dài</span>`;
+        }
+        if (item.group === 'tip' || item.group === 'knowledge') {
+            return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-200">💡 Mẹo từ khóa</span>`;
         }
         if (item.is_clearly_longest) {
             return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ Mẹo: Dài nhất</span>`;
+        }
+        if (state.subject === 'mkt' && item.group === 'easy') {
+            return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">✓ Dễ · Logic</span>`;
         }
         return '';
     }
 
     function renderMcq(item, idx, total) {
-        const chosen = state.level === 'wrong' ? state.wrongAnswers[item.gid] : state.answers[item.gid];
-        const revealed = state.mode === 'study' || chosen !== undefined;
+        const s = getSubState();
+        const chosen = s.level === 'wrong' ? s.wrongAnswers[item.gid] : s.answers[item.gid];
+        const revealed = s.mode === 'study' || chosen !== undefined;
         const letters = ['A', 'B', 'C', 'D'];
-        const trapWords = ['KHÔNG PHẢI', 'KHÔNG', 'NGOẠI TRỪ', 'SAI', 'CHƯA ĐÚNG'];
+        const trapWords = ['KHÔNG PHẢI', 'KHÔNG', 'NGOẠI TRỪ', 'SAI', 'CHƯA ĐÚNG', 'LỰA CHỌN'];
 
         const qHtml = item.group === 'trap'
             ? highlight(item.question, trapWords, 'trap')
@@ -162,6 +237,7 @@
         }).join('');
 
         const badge = getBadge(item);
+        const tagTxt = item.tag ? ` · ${esc(item.tag)}` : '';
         const tipHtml = (revealed && item.tip) ? `
             <div class="mt-3 px-3.5 py-2.5 rounded-xl text-xs leading-relaxed border ${item.group === 'trap' ? 'bg-rose-50/70 border-rose-200 text-rose-900' : 'bg-amber-50/70 border-amber-200 text-slate-800'}">
                 <span class="font-bold">${item.group === 'trap' ? 'Cảnh báo bẫy:' : 'Ghi nhớ:'}</span>
@@ -172,7 +248,7 @@
         return `
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
                 <div class="flex items-center justify-between gap-2 mb-3">
-                    <span class="text-xs font-bold text-slate-400">Câu ${idx + 1} / ${total}</span>
+                    <span class="text-xs font-bold text-slate-400">Câu ${idx + 1} / ${total}${tagTxt}</span>
                     ${badge}
                 </div>
                 <div class="text-[15px] font-bold text-slate-900 leading-relaxed mb-4">${qHtml}</div>
@@ -183,7 +259,7 @@
     }
 
     function renderEssays() {
-        const essays = (window.ON_TAP_DATA && window.ON_TAP_DATA.essays) || [];
+        const essays = getDataset().essays || [];
         const kws = ['Middle of Funnel', 'MOFU', 'giật tít', 'niềm tin', 'chuyển đổi', 'TOFU', 'BOFU', 'phễu', 'AIDA', 'USP', 'CTA'];
 
         return essays.map(e => {
@@ -207,13 +283,25 @@
         const root = document.getElementById('onTapRoot');
         if (!root) return;
 
-        const allMcqs = (window.ON_TAP_DATA && window.ON_TAP_DATA.mcqs) || [];
-        const answeredCount = Object.keys(state.answers).length;
-        const correctCount = allMcqs.filter(m => state.answers[m.gid] === m.best_idx).length;
+        const cfg = getSubCfg();
+        const s = getSubState();
+        const allMcqs = getDataset().mcqs || [];
+        const answeredCount = Object.keys(s.answers).length;
+        const correctCount = allMcqs.filter(m => s.answers[m.gid] === m.best_idx).length;
 
-        const tabsHtml = TABS.map(t => {
-            const cnt = t.id === 'wrong' ? state.wrongIds.length : t.count;
-            const active = state.level === t.id;
+        const subjectTabsHtml = Object.values(SUBJECTS).map(sub => {
+            const active = state.subject === sub.id;
+            return `
+                <button onclick="window.onTapSetSubject('${sub.id}')"
+                    class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                    ${sub.label} <span class="opacity-75 font-bold">(${sub.badge})</span>
+                </button>
+            `;
+        }).join('');
+
+        const tabsHtml = cfg.tabs.map(t => {
+            const cnt = t.id === 'wrong' ? s.wrongIds.length : t.count;
+            const active = s.level === t.id;
             const wrongHighlight = t.id === 'wrong' && !active && cnt > 0
                 ? 'bg-rose-50 text-rose-600 border-rose-200 hover:border-rose-300'
                 : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300';
@@ -226,29 +314,29 @@
         }).join('');
 
         let contentHtml = '';
-        if (state.level === 'essays') {
+        if (s.level === 'essays') {
             contentHtml = renderEssays();
         } else {
             const list = getList();
-            if (state.currentIdx >= list.length) state.currentIdx = Math.max(0, list.length - 1);
+            if (s.currentIdx >= list.length) s.currentIdx = Math.max(0, list.length - 1);
 
             if (!list.length) {
                 contentHtml = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500 font-medium leading-relaxed">
-                        ${state.level === 'wrong'
-                            ? 'Chưa có câu nào làm sai. Khi bạn chọn nhầm ở các mức độ, câu đó sẽ tự động lưu vào đây để ôn lại.'
+                        ${s.level === 'wrong'
+                            ? 'Chưa có câu nào làm sai. Khi bạn chọn nhầm ở các nhóm, câu đó sẽ tự động lưu vào đây để ôn lại.'
                             : 'Chưa có câu nào trong mục này.'}
                     </div>
                 `;
             } else {
                 contentHtml = `
-                    ${renderMcq(list[state.currentIdx], state.currentIdx, list.length)}
+                    ${renderMcq(list[s.currentIdx], s.currentIdx, list.length)}
                     <div class="flex items-center gap-2.5 mt-3">
-                        <button onclick="window.onTapPrev()" ${state.currentIdx === 0 ? 'disabled' : ''}
+                        <button onclick="window.onTapPrev()" ${s.currentIdx === 0 ? 'disabled' : ''}
                             class="flex-1 py-2.5 rounded-xl font-bold text-xs border border-slate-200 bg-white text-slate-700 disabled:opacity-40 cursor-pointer">
                             ‹ Câu trước
                         </button>
-                        <button onclick="window.onTapNext()" ${state.currentIdx >= list.length - 1 ? 'disabled' : ''}
+                        <button onclick="window.onTapNext()" ${s.currentIdx >= list.length - 1 ? 'disabled' : ''}
                             class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white disabled:opacity-40 cursor-pointer">
                             Câu tiếp ›
                         </button>
@@ -258,7 +346,12 @@
         }
 
         root.innerHTML = `
-            <!-- Chọn mức độ (1 hàng cuộn ngang gọn gàng) -->
+            <!-- Chọn môn học -->
+            <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl mb-2.5 border border-slate-200/70">
+                ${subjectTabsHtml}
+            </div>
+
+            <!-- Chọn nhóm phân loại (1 hàng cuộn ngang gọn gàng) -->
             <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
                 ${tabsHtml}
             </div>
@@ -270,13 +363,13 @@
                     ${answeredCount ? `· Đúng <strong class="text-emerald-600">${Math.round((correctCount / answeredCount) * 100)}%</strong>` : ''}
                     ${answeredCount ? `<button onclick="window.onTapResetProgress()" class="ml-1.5 text-slate-400 hover:text-rose-500 underline cursor-pointer">Làm lại</button>` : ''}
                 </div>
-                ${state.level !== 'essays' ? `
+                ${s.level !== 'essays' ? `
                     <div class="flex items-center gap-1.5">
-                        <button onclick="window.onTapToggleShuffle()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${state.shuffled ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">
+                        <button onclick="window.onTapToggleShuffle()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${s.shuffled ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">
                             Trộn
                         </button>
-                        <button onclick="window.onTapSetMode('${state.mode === 'quiz' ? 'study' : 'quiz'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${state.mode === 'study' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">
-                            ${state.mode === 'study' ? 'Đang: Học thuộc' : 'Xem đáp án'}
+                        <button onclick="window.onTapSetMode('${s.mode === 'quiz' ? 'study' : 'quiz'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${s.mode === 'study' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-slate-600 border-slate-200'}">
+                            ${s.mode === 'study' ? 'Đang: Học thuộc' : 'Xem đáp án'}
                         </button>
                     </div>
                 ` : ''}
@@ -288,78 +381,90 @@
 
     window.initOnTapView = function () { render(); };
 
+    window.onTapSetSubject = function (sid) {
+        if (!SUBJECTS[sid]) return;
+        state.subject = sid;
+        saveState();
+        render();
+    };
+
     window.onTapSetLevel = function (lvl) {
-        state.level = lvl;
-        state.currentIdx = 0;
+        const s = getSubState();
+        s.level = lvl;
+        s.currentIdx = 0;
         if (lvl === 'wrong') {
-            state.wrongSessionIds = [...state.wrongIds];
-            state.wrongAnswers = {};
+            s.wrongSessionIds = [...s.wrongIds];
+            s.wrongAnswers = {};
         }
         saveState();
         render();
     };
 
     window.onTapSetMode = function (mode) {
-        state.mode = mode;
+        getSubState().mode = mode;
         render();
     };
 
     window.onTapToggleShuffle = function () {
-        state.shuffled = !state.shuffled;
-        if (state.shuffled) {
-            const ids = ((window.ON_TAP_DATA && window.ON_TAP_DATA.mcqs) || []).map(m => m.gid);
+        const s = getSubState();
+        s.shuffled = !s.shuffled;
+        if (s.shuffled) {
+            const ids = (getDataset().mcqs || []).map(m => m.gid);
             for (let i = ids.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [ids[i], ids[j]] = [ids[j], ids[i]];
             }
-            state.orderIds = ids;
+            s.orderIds = ids;
         } else {
-            state.orderIds = null;
+            s.orderIds = null;
         }
-        state.currentIdx = 0;
+        s.currentIdx = 0;
         render();
     };
 
     window.onTapSelectOption = function (gid, chosenIdx) {
-        const item = ((window.ON_TAP_DATA && window.ON_TAP_DATA.mcqs) || []).find(m => m.gid === gid);
+        const item = (getDataset().mcqs || []).find(m => m.gid === gid);
         if (!item) return;
-        if (state.level === 'wrong') {
-            state.wrongAnswers[gid] = chosenIdx;
+        const s = getSubState();
+        if (s.level === 'wrong') {
+            s.wrongAnswers[gid] = chosenIdx;
         } else {
-            state.answers[gid] = chosenIdx;
+            s.answers[gid] = chosenIdx;
         }
         if (chosenIdx !== item.best_idx) {
-            if (!state.wrongIds.includes(gid)) state.wrongIds.push(gid);
+            if (!s.wrongIds.includes(gid)) s.wrongIds.push(gid);
         } else {
-            state.wrongIds = state.wrongIds.filter(id => id !== gid);
-            if (state.level === 'wrong') state.answers[gid] = chosenIdx;
+            s.wrongIds = s.wrongIds.filter(id => id !== gid);
+            if (s.level === 'wrong') s.answers[gid] = chosenIdx;
         }
         saveState();
         render();
     };
 
     window.onTapPrev = function () {
-        if (state.currentIdx > 0) {
-            state.currentIdx--;
+        const s = getSubState();
+        if (s.currentIdx > 0) {
+            s.currentIdx--;
             render();
         }
     };
 
     window.onTapNext = function () {
+        const s = getSubState();
         const list = getList();
-        if (state.currentIdx < list.length - 1) {
-            state.currentIdx++;
+        if (s.currentIdx < list.length - 1) {
+            s.currentIdx++;
             render();
         }
     };
 
     window.onTapResetProgress = function () {
-        state.answers = {};
-        state.wrongIds = [];
-        state.wrongSessionIds = [];
-        state.wrongAnswers = {};
-        state.essayDone = {};
-        state.currentIdx = 0;
+        const s = getSubState();
+        s.answers = {};
+        s.wrongIds = [];
+        s.wrongSessionIds = [];
+        s.wrongAnswers = {};
+        s.currentIdx = 0;
         saveState();
         render();
     };
