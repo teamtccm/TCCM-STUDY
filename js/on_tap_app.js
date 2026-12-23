@@ -1,22 +1,22 @@
 // ==========================================
 // TCCM-STUDY: CÔNG CỤ ÔN TẬP (TINH GỌN)
-// Hỗ trợ: MKT Trực Tuyến K24 (150 câu) & Môn Content (245 câu + 2 Tự luận)
+// Phân Tích Hoạt Động Kinh Doanh (111 câu)
 // ==========================================
 (function () {
-    const STORAGE_KEY = 'tccm_ontap_state_v2';
+    const STORAGE_KEY = 'tccm_ontap_state_v3';
 
     const SUBJECTS = {
-        mkt: {
-            id: 'mkt',
-            label: 'MKT Trực Tuyến',
-            badge: '150 câu',
+        pthdkd: {
+            id: 'pthdkd',
+            label: 'Phân Tích HĐKD',
+            badge: '111 câu',
             defaultLevel: 'long',
             tabs: [
-                { id: 'long', label: '1. Câu dài', count: 21 },
-                { id: 'tip', label: '2. Mẹo từ khóa', count: 53 },
-                { id: 'easy', label: '3. Dễ / Logic', count: 65 },
-                { id: 'trap', label: '4. Lừa / Bẫy', count: 11 },
-                { id: 'all', label: 'Tất cả', count: 150 },
+                { id: 'long', label: '1. Câu dài', count: 12 },
+                { id: 'tip', label: '2. Mẹo từ khóa', count: 38 },
+                { id: 'easy', label: '3. Dễ / Logic', count: 51 },
+                { id: 'trap', label: '4. Lừa / Bẫy', count: 10 },
+                { id: 'all', label: 'Tất cả', count: 111 },
                 { id: 'wrong', label: 'Câu sai', count: 0 }
             ]
         }
@@ -37,14 +37,14 @@
     }
 
     let state = {
-        subject: 'mkt',
+        subject: 'pthdkd',
         subjects: {
-            mkt: blankSubjectState('long')
+            pthdkd: blankSubjectState('long')
         }
     };
 
     function getSubCfg() {
-        return SUBJECTS[state.subject] || SUBJECTS.mkt;
+        return SUBJECTS[state.subject] || SUBJECTS.pthdkd;
     }
 
     function getSubState() {
@@ -55,10 +55,7 @@
     }
 
     function getDataset() {
-        if (state.subject === 'mkt') {
-            return window.ON_TAP_MKT_DATA || { mcqs: [], essays: [] };
-        }
-        return window.ON_TAP_DATA || { mcqs: [], essays: [] };
+        return window.ON_TAP_PTHDKD_DATA || { mcqs: [], essays: [] };
     }
 
     function loadState() {
@@ -168,7 +165,7 @@
         if (item.is_clearly_longest) {
             return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ Mẹo: Dài nhất</span>`;
         }
-        if (state.subject === 'mkt' && item.group === 'easy') {
+        if (item.group === 'easy') {
             return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">✓ Dễ · Logic</span>`;
         }
         return '';
