@@ -1,15 +1,19 @@
 // ==========================================
 // TCCM-STUDY: CÔNG CỤ ÔN TẬP (TINH GỌN)
-// Phân Tích Hoạt Động Kinh Doanh (111 câu)
+// 2 Môn tách biệt: Phân Tích HĐKD (111 câu) & Quảng Cáo (101 câu)
 // ==========================================
 (function () {
-    const STORAGE_KEY = 'tccm_ontap_state_v3';
+    const STORAGE_KEY = 'tccm_ontap_state_v4';
 
     const SUBJECTS = {
         pthdkd: {
             id: 'pthdkd',
             label: 'Phân Tích HĐKD',
+            shortDesc: '4 nhóm · 111 câu',
             badge: '111 câu',
+            icon: 'fa-chart-line',
+            activeCardClass: 'bg-emerald-600 text-white border-emerald-600 shadow-md shadow-emerald-200/70',
+            idleCardClass: 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300',
             defaultLevel: 'long',
             tabs: [
                 { id: 'long', label: '1. Câu dài', count: 12 },
@@ -17,6 +21,24 @@
                 { id: 'easy', label: '3. Dễ / Logic', count: 51 },
                 { id: 'trap', label: '4. Lừa / Bẫy', count: 10 },
                 { id: 'all', label: 'Tất cả', count: 111 },
+                { id: 'wrong', label: 'Câu sai', count: 0 }
+            ]
+        },
+        quangcao: {
+            id: 'quangcao',
+            label: 'Quảng Cáo',
+            shortDesc: '4 nhóm · 101 câu',
+            badge: '101 câu',
+            icon: 'fa-bullhorn',
+            activeCardClass: 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-200/70',
+            idleCardClass: 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300',
+            defaultLevel: 'long',
+            tabs: [
+                { id: 'long', label: '1. Câu dài', count: 9 },
+                { id: 'tip', label: '2. Mẹo từ khóa', count: 39 },
+                { id: 'easy', label: '3. Dễ / Logic', count: 41 },
+                { id: 'trap', label: '4. Lừa / Bẫy', count: 12 },
+                { id: 'all', label: 'Tất cả', count: 101 },
                 { id: 'wrong', label: 'Câu sai', count: 0 }
             ]
         }
@@ -39,7 +61,8 @@
     let state = {
         subject: 'pthdkd',
         subjects: {
-            pthdkd: blankSubjectState('long')
+            pthdkd: blankSubjectState('long'),
+            quangcao: blankSubjectState('long')
         }
     };
 
@@ -54,7 +77,11 @@
         return state.subjects[state.subject];
     }
 
-    function getDataset() {
+    function getDataset(sid) {
+        const target = sid || state.subject;
+        if (target === 'quangcao') {
+            return window.ON_TAP_QUANGCAO_DATA || { mcqs: [], essays: [] };
+        }
         return window.ON_TAP_PTHDKD_DATA || { mcqs: [], essays: [] };
     }
 
@@ -271,18 +298,32 @@
         const answeredCount = Object.keys(s.answers).length;
         const correctCount = allMcqs.filter(m => s.answers[m.gid] === m.best_idx).length;
 
-        const subjectTabsHtml = Object.keys(SUBJECTS).length > 1
-            ? `<div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl mb-2.5 border border-slate-200/70">` +
-              Object.values(SUBJECTS).map(sub => {
-                  const active = state.subject === sub.id;
-                  return `
-                      <button onclick="window.onTapSetSubject('${sub.id}')"
-                          class="flex-1 py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
-                          ${sub.label} <span class="opacity-75 font-bold">(${sub.badge})</span>
-                      </button>
-                  `;
-              }).join('') + `</div>`
-            : '';
+        const subjectTabsHtml = `
+            <div class="mb-3">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-1.5">Chọn môn ôn tập</div>
+                <div class="grid grid-cols-2 gap-2">
+                    ${Object.values(SUBJECTS).map(sub => {
+                        const active = state.subject === sub.id;
+                        const subData = getDataset(sub.id).mcqs || [];
+                        const subState = state.subjects[sub.id] || blankSubjectState(sub.defaultLevel);
+                        const subDone = Object.keys(subState.answers || {}).length;
+                        return `
+                            <button onclick="window.onTapSetSubject('${sub.id}')"
+                                class="text-left p-3 rounded-2xl border-2 transition-all cursor-pointer ${active ? sub.activeCardClass : sub.idleCardClass}">
+                                <div class="flex items-center justify-between gap-1.5 mb-1">
+                                    <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">
+                                        <i class="fa-solid ${sub.icon}"></i>
+                                    </span>
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${sub.badge}</span>
+                                </div>
+                                <div class="text-xs sm:text-[13px] font-black leading-tight">${sub.label}</div>
+                                <div class="text-[10px] font-semibold mt-0.5 ${active ? 'text-white/85' : 'text-slate-400'}">Đã làm ${subDone}/${subData.length}</div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
 
         const tabsHtml = cfg.tabs.map(t => {
             const cnt = t.id === 'wrong' ? s.wrongIds.length : t.count;
